@@ -1359,6 +1359,13 @@ read_result read_batch_from_ab_file(string filename, Batch_smooth* batch, nfs_pa
 		console_message("The relations of " + name + " were sieved for side " + to_string(header[2]) + ", which is the side to check here (side in the polynomial file).");
 		return READ_FAILED;
 	}
+	//Flags bits 1-2 (gpusieve on an even or reciprocal side): the file holds one pair per orbit of the symmetry, and gpusieve's
+	//abexpand writes every pair of each orbit (clearing these bits). Read alone, the pairs give a half or a quarter of the relations.
+	if (header[3] & 6u)
+	{
+		console_message(name + " is a symmetric store (one pair per orbit, flags " + to_string(header[3]) + "): expand it with gpusieve's abexpand, e.g. abexpand " + (stream ? string("") : name + " ") + "| NFS_factory ... -");
+		return READ_FAILED;
+	}
 
 	long long relation_num = 0;
 	long long skipped_relations = 0;
